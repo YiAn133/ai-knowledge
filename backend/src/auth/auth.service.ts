@@ -1,4 +1,28 @@
 import { Injectable } from '@nestjs/common';
+import { UserService } from '../user/user.service.js';
+import { LoginDto } from '../dto/auth.dto.js';
+
+// 登录结果
+export interface LoginResult {
+  accessToken: string; // 访问令牌
+  refreshToken: string; // 刷新令牌
+  tokenType: 'Bearer';
+  expiresIn: number;
+}
+
 
 @Injectable()
-export class AuthService {}
+export class AuthService {
+    constructor(private readonly userService:UserService){}
+
+
+    
+
+
+    async login(dto:LoginDto):Promise<LoginResult>{
+        const user = await this.userService.validateCredentials(dto.username,dto.username);
+
+        console.log(user);
+        
+    }
+}

@@ -326,3 +326,14 @@ Queue 队列， 是整正存放消息的容器， 消息最终存在队列中等
 Exchange 交换机， 把消息放到不同的队列里用的。
 
 Queue 放的就是消息
+
+
+
+
+
+
+
+
+
+kh_user---  kn_user_role   ---kn_role         kn_permission
+

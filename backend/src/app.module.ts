@@ -2,9 +2,29 @@ import { Module } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
+import {TypeOrmModule} from '@nestjs/typeorm' 
+import {ConfigModule,ConfigService} from '@nestjs/config'
+import {UserEntity} from './user/entities/user.entity.js'
+import { UserModule } from './user/user.module.js';
 
 @Module({
-  imports: [AuthModule],
+  imports: [
+    ConfigModule.forRoot({isGlobal:true}),
+    TypeOrmModule.forRootAsync({
+      inject:[ConfigService],
+      useFactory:(config:ConfigService) => ({
+         type: 'postgres' as const, // 断言 只能是 postgres
+        host: config.get('POSTGRES_HOST', 'localhost'),
+        port: config.get<number>('POSTGRES_PORT', 5432),
+        username: config.get<string>('POSTGRES_USER', 'user'),
+        password: config.get<string>('POSTGRES_PASSWORD', '123456'),
+        database: config.get<string>('POSTGRES_DB', 'knowledge_hub'),
+        entities: [ UserEntity]
+      })
+    }),
+    AuthModule,
+    UserModule
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
