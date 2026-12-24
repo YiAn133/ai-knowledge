@@ -16,13 +16,16 @@ export class AuthService {
     constructor(private readonly userService:UserService){}
 
 
-    
-
-
     async login(dto:LoginDto):Promise<LoginResult>{
-        const user = await this.userService.validateCredentials(dto.username,dto.username);
+        const user = await this.userService.validateCredentials(dto.username,dto.password);
 
         console.log(user);
+        return {
+          accessToken:'1234',
+          refreshToken:"12345",
+           tokenType:'Bearer',
+           expiresIn:123
+        }
         
     }
 }

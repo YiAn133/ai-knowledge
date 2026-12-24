@@ -6,6 +6,11 @@ import {TypeOrmModule} from '@nestjs/typeorm'
 import {ConfigModule,ConfigService} from '@nestjs/config'
 import {UserEntity} from './user/entities/user.entity.js'
 import { UserModule } from './user/user.module.js';
+import { RoleEntity } from './user/entities/role.entity.js';
+import { UserRoleEntity } from './user/entities/user-role.entity.js';
+import { PermissionEntity } from './user/entities/permission.entity.js';
+import { UserPermissionEntity } from './user/entities/user-permission.entity.js';
+import { RolePermissionEntity } from './user/entities/role-permission.entity.js';
 
 @Module({
   imports: [
@@ -19,7 +24,14 @@ import { UserModule } from './user/user.module.js';
         username: config.get<string>('POSTGRES_USER', 'user'),
         password: config.get<string>('POSTGRES_PASSWORD', '123456'),
         database: config.get<string>('POSTGRES_DB', 'knowledge_hub'),
-        entities: [ UserEntity]
+        entities: [ 
+          UserEntity,
+          RoleEntity,
+          UserRoleEntity,
+          PermissionEntity,
+          UserPermissionEntity,
+          RolePermissionEntity
+        ],
       })
     }),
     AuthModule,
