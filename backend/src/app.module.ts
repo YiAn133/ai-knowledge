@@ -11,6 +11,9 @@ import { UserRoleEntity } from './user/entities/user-role.entity.js';
 import { PermissionEntity } from './user/entities/permission.entity.js';
 import { UserPermissionEntity } from './user/entities/user-permission.entity.js';
 import { RolePermissionEntity } from './user/entities/role-permission.entity.js';
+import { TeamModule } from './team/team.module.js';
+import { TeamEntity } from './team/entities/team.entity.js';
+import { TeamMemberEntity } from './team/entities/team-member.entity.js';
 
 @Module({
   imports: [
@@ -30,12 +33,15 @@ import { RolePermissionEntity } from './user/entities/role-permission.entity.js'
           UserRoleEntity,
           PermissionEntity,
           UserPermissionEntity,
-          RolePermissionEntity
+          RolePermissionEntity,
+          TeamEntity,
+          TeamMemberEntity
         ],
       })
     }),
     AuthModule,
-    UserModule
+    UserModule,
+    TeamModule
   ],
   controllers: [AppController],
   providers: [AppService],

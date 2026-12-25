@@ -20,6 +20,8 @@ export class AuthService {
         const user = await this.userService.validateCredentials(dto.username,dto.password);
 
         console.log(user);
+        await this.userService.touchLastLogin(user.userId)
+
         return {
           accessToken:'1234',
           refreshToken:"12345",

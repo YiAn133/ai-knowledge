@@ -7,6 +7,9 @@ import { RoleEntity } from './entities/role.entity.js';
 import { UserRoleEntity } from './entities/user-role.entity.js';
 import { PermissionEntity } from './entities/permission.entity.js';
 import {PermissionService} from './permission.service.js'
+import { AuthUser } from '../auth/auth-user.interface.js'
+import { TeamService } from '../team/team.service.js';
+import { promises } from 'dns';
 
 @Injectable()
 export class UserService {
@@ -17,7 +20,8 @@ export class UserService {
         private readonly roleRepo:Repository<RoleEntity>,
         @InjectRepository(UserRoleEntity)
         private readonly userRoleRepo:Repository<UserRoleEntity>,
-        private readonly permissionService:PermissionService
+        private readonly permissionService:PermissionService,
+        private readonly teamService:TeamService
     ){}
 
 
@@ -40,13 +44,35 @@ export class UserService {
     const permissions = await this.permissionService.getUserPermissionCodes(user.id)
 
     console.log(permissions);
-    
 
-        return {
-            username,
-            password
-        }
+    return this.toAuthUser(user,roles,permissions)
    }
+
+
+   async toAuthUser(user:UserEntity,roles:string[],permissions:string[]):Promise<AuthUser>{
+    const teamIds = await this.teamService.listAccessibleTeamIds(user.id);
+    console.log(teamIds);
+       return {
+           userId: user.id,
+           username: user.username,
+           realName: user.realName,
+           email: user.email,
+           avatar: user.avatar,
+           roles,
+           permissions,
+           teamIds
+       }
+
+   }
+
+
+   async touchLastLogin(userId:string):Promise<void>{
+        await this.UserRepo.update(userId,{
+            lastLoginAt:new Date()
+        })
+   }
+
+
 
    async findByUsername(username:string):Promise<UserEntity | null>{
         return this.UserRepo.findOne({where:{username}})

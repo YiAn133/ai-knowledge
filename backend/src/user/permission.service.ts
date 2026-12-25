@@ -11,7 +11,7 @@ import { RoleEntity } from './entities/role.entity.js';
 import {
   ADMIN_ROLES,
   ADMIN_OPERATION_PERMISSIONS
-} from '../common/constants/permissions';
+} from '../common/constants/permissions.js';
 
 @Injectable()
 export class PermissionService {
