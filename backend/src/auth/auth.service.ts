@@ -1,6 +1,9 @@
 import { Injectable } from '@nestjs/common';
 import { UserService } from '../user/user.service.js';
 import { LoginDto } from '../dto/auth.dto.js';
+import {AuthUser} from './auth-user.interface.js'
+import {JwtService} from '@nestjs/jwt'
+import { ConfigService } from '@nestjs/config';
 
 // 登录结果
 export interface LoginResult {
@@ -8,12 +11,23 @@ export interface LoginResult {
   refreshToken: string; // 刷新令牌
   tokenType: 'Bearer';
   expiresIn: number;
+  userInfo:AuthUser,
 }
 
 
+interface TokenPayload{
+  sub:string,
+  username:string,
+  type:'access'|'refresh'
+}
+
 @Injectable()
 export class AuthService {
-    constructor(private readonly userService:UserService){}
+    constructor(
+      private readonly userService:UserService,
+      private readonly jwtService:JwtService,
+      private readonly config:ConfigService
+    ){}
 
 
     async login(dto:LoginDto):Promise<LoginResult>{
@@ -23,11 +37,57 @@ export class AuthService {
         await this.userService.touchLastLogin(user.userId)
 
         return {
-          accessToken:'1234',
-          refreshToken:"12345",
-           tokenType:'Bearer',
-           expiresIn:123
+          accessToken:this.signAccessToken(user),
+          refreshToken:this.signRefreshToken(user),
+          tokenType:'Bearer',
+          userInfo:user,
+          expiresIn:this.accessExpiresSeconds()
         }
         
     }
+
+     private accessExpiresSeconds(): number {
+    const raw = this.accessExpires();
+    const match = /^(\d+)([smhd])$/.exec(raw);
+    if (!match) return 7200;
+    const n = Number(match[1]);
+    const unit = match[2];
+    if (unit === 's') return n;
+    if (unit === 'm') return n * 60;
+    if (unit === 'h') return n * 3600;
+    return n * 86400;
+  }
+
+    private signAccessToken(user:AuthUser):string{
+      const payload:TokenPayload = {
+        sub:user.userId,
+        username:user.username,
+        type:'access'
+      }
+
+      return this.jwtService.sign(payload,{
+        expiresIn:this.accessExpires()as `${number}${'s'|'m'|'h'|'d'}`
+      })
+    }
+
+   private signRefreshToken(user: AuthUser) :string {
+    const payload: TokenPayload = {
+      sub: user.userId,
+      username: user.username,
+      type: 'refresh'
+    }
+    return this.jwtService.sign(payload, {
+      expiresIn: this.refreshExpires() as `${number}${'s'|'m'|'h'|'d'}`
+    })
+  }
+
+    private refreshExpires() :string {
+    return this.config.get<string>('JWT_REFRESH_EXPIRES','7d')
+  }
+
+   private accessExpires():string{
+      return this.config.get<string>('JWT_ACCESS_EXPIRES','2h')
+    }
+
+    
 }
