@@ -10,7 +10,7 @@ import { UserPermissionEntity } from './entities/user-permission.entity.js';
 import { RolePermissionEntity } from './entities/role-permission.entity.js';
 import { PermissionService } from './permission.service.js';
 import { TeamModule } from '../team/team.module.js';
-import { TeamService } from '../team/team.service.js';
+
 
 @Module({
   imports:[TeamModule,TypeOrmModule.forFeature([

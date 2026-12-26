@@ -1,4 +1,4 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserService } from '../user/user.service.js';
 import { LoginDto } from '../dto/auth.dto.js';
 import {AuthUser} from './auth-user.interface.js'
@@ -31,6 +31,7 @@ export class AuthService {
 
 
     async login(dto:LoginDto):Promise<LoginResult>{
+      // 返回规定好的有各种参数身份认证的user
         const user = await this.userService.validateCredentials(dto.username,dto.password);
 
         console.log(user);
@@ -46,7 +47,7 @@ export class AuthService {
         
     }
 
-     private accessExpiresSeconds(): number {
+    private accessExpiresSeconds(): number {
     const raw = this.accessExpires();
     const match = /^(\d+)([smhd])$/.exec(raw);
     if (!match) return 7200;
@@ -89,5 +90,28 @@ export class AuthService {
       return this.config.get<string>('JWT_ACCESS_EXPIRES','2h')
     }
 
+    async refresh(refreshToken:string):Promise<LoginResult>{
+      let payload:TokenPayload
+      try {
+        payload = this.jwtService.verify(refreshToken)
+        console.log(payload,'????')
+      } catch (error) {
+        throw new UnauthorizedException("refresh token 无效或已经过期")
+      }
+      const user = await this.userService.buildAuthUser(payload.sub);
+
+      return this.buildLoginResult(user)
+
+    }
+
+    private buildLoginResult(user:AuthUser):LoginResult{
+         return {
+          accessToken:this.signAccessToken(user),
+          refreshToken:this.signRefreshToken(user),
+          tokenType:'Bearer',
+          userInfo:user,
+          expiresIn:this.accessExpiresSeconds()
+        }
+    }
     
 }

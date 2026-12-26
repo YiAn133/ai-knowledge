@@ -5,11 +5,12 @@ import { InjectRepository } from '@nestjs/typeorm';
 import {compare} from 'bcryptjs'
 import { RoleEntity } from './entities/role.entity.js';
 import { UserRoleEntity } from './entities/user-role.entity.js';
-import { PermissionEntity } from './entities/permission.entity.js';
+
 import {PermissionService} from './permission.service.js'
 import { AuthUser } from '../auth/auth-user.interface.js'
 import { TeamService } from '../team/team.service.js';
-import { promises } from 'dns';
+
+import { NotFoundError } from 'rxjs';
 
 @Injectable()
 export class UserService {
@@ -88,5 +89,29 @@ export class UserService {
 
         return rows.map((r) => r.roleCode)
 
+   }
+
+   async buildAuthUser(userId:string):Promise<AuthUser>{
+        const user = await this.findByIdOrThrow(userId);
+        if(user.status !== 1){
+            throw new UnauthorizedException("账号已禁用")
+        }
+        const roles = await this.getRoleCodes(userId);
+        const permission = await this.permissionService.getUserPermissionCodes(userId);
+
+        return this.toAuthUser(user , roles , permission);
+   }
+
+   async findByIdOrThrow(userId:string):Promise<UserEntity>{
+    const user = await this.UserRepo.findOne({
+        where:{
+            id:userId,
+            deleted:false
+        }
+    })
+    if(!user){
+        throw new NotFoundError("用户不存在")
+    }
+    return user
    }
 }

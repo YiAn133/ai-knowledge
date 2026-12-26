@@ -4,6 +4,7 @@ import { AuthController } from './auth.controller.js';
 import { UserModule } from '../user/user.module.js';
 import {JwtModule} from '@nestjs/jwt'
 import { ConfigService } from '@nestjs/config';
+import {APP_GUARD} from '@nestjs/core'
 
 @Module({
   imports: [UserModule,JwtModule.registerAsync({
@@ -14,6 +15,9 @@ import { ConfigService } from '@nestjs/config';
     
   })],
   controllers: [AuthController],
-  providers: [AuthService],
+  providers: [AuthService,{
+    provide:APP_GUARD,
+    useClass:jwtAuthGuard
+  }],
 })
 export class AuthModule {}
