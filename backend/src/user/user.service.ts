@@ -114,4 +114,10 @@ export class UserService {
     }
     return user
    }
+
+   async deleteUser(userId:string):Promise<void>{
+        const user = await this.findByUsername(userId) as UserEntity
+        user.deleted = true
+        await this.UserRepo.save(user)
+   }
 }

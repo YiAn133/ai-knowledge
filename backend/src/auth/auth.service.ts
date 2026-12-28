@@ -113,5 +113,15 @@ export class AuthService {
           expiresIn:this.accessExpiresSeconds()
         }
     }
+
+
+    getMe(userId:string):Promise<AuthUser>{
+      return this.userService.buildAuthUser(userId)
+    }
+
+    async getReviewerIds(){
+      return ["1111"]
+    }
+    
     
 }
