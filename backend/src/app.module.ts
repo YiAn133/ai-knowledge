@@ -1,4 +1,4 @@
-import { Module } from '@nestjs/common';
+import { Module, ValidationPipe } from '@nestjs/common';
 import { AppController } from './app.controller.js';
 import { AppService } from './app.service.js';
 import { AuthModule } from './auth/auth.module.js';
@@ -14,6 +14,11 @@ import { RolePermissionEntity } from './user/entities/role-permission.entity.js'
 import { TeamModule } from './team/team.module.js';
 import { TeamEntity } from './team/entities/team.entity.js';
 import { TeamMemberEntity } from './team/entities/team-member.entity.js';
+import {RedisModule} from './redis/redis.module.js'
+// 邮件服务
+import { MailerModule } from '@nestjs-modules/mailer' 
+import { APP_PIPE } from '@nestjs/core';
+
 
 @Module({
   imports: [
@@ -39,11 +44,36 @@ import { TeamMemberEntity } from './team/entities/team-member.entity.js';
         ],
       })
     }),
+    MailerModule.forRootAsync({
+      inject:[ConfigService],
+      useFactory:(configService:ConfigService) => ({
+        transport:{
+          host:configService.get<string>('MAIL_HOST'),
+          port:Number(configService.get<string>('MAIL_PORT')),
+          secure:configService.get<string>('MAIL_SECURE') === 'ture',
+          auth:{
+            user:configService.get<string>('MAIL_USER'),
+            pass:configService.get<string>('MAIL_PASS')
+          }
+        },
+        defaults:{
+          from:configService.get<string>('MAIL_FROM')
+        }
+      })
+    }),
     AuthModule,
     UserModule,
-    TeamModule
+    TeamModule,
+    RedisModule
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [AppService,{
+    provide:APP_PIPE,
+    useValue:new ValidationPipe({
+      whitelist:true,
+      transform:true
+    })
+    
+  }],
 })
 export class AppModule {}

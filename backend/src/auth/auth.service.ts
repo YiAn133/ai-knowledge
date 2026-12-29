@@ -1,9 +1,11 @@
-import { Injectable, UnauthorizedException } from '@nestjs/common';
+import { BadRequestException, Injectable, UnauthorizedException } from '@nestjs/common';
 import { UserService } from '../user/user.service.js';
-import { LoginDto } from '../dto/auth.dto.js';
+import { LoginDto, RegisterDto } from '../dto/auth.dto.js';
 import {AuthUser} from './auth-user.interface.js'
 import {JwtService} from '@nestjs/jwt'
 import { ConfigService } from '@nestjs/config';
+import {EmailActivationService} from './email-activation.service.js'
+import { EmailService } from './email.service.js';
 
 // 登录结果
 export interface LoginResult {
@@ -26,7 +28,9 @@ export class AuthService {
     constructor(
       private readonly userService:UserService,
       private readonly jwtService:JwtService,
-      private readonly config:ConfigService
+      private readonly config:ConfigService,
+      private readonly emailActivation:EmailActivationService,
+      private readonly emailService:EmailService
     ){}
 
 
@@ -122,6 +126,44 @@ export class AuthService {
     async getReviewerIds(){
       return ["1111"]
     }
+
+    async register(dto:RegisterDto):Promise<{userId:string;message:string;emailVerificationRequired?:boolean}>{
+      const result = await this.userService.register({
+        ...dto,
+        requireEmailVerification:this.requireEmailVerification()
+      });
+
+      if(result.emailVerificationRequired && dto.email){
+        // 创建token，并且把生成token放入redis中
+        const token =  await this.emailActivation.createToken(result.userId);
+        console.log(token);
+        try {
+          await this.emailService.sendActivationEmail(dto.email,dto.username,token)
+        } catch (error) {
+          throw new BadRequestException('激活邮件发送失败,请稍后再试')
+        }
+      }
+
+      return {
+        userId:result.userId,
+        message:'注册成功,请登录',
+        emailVerificationRequired:result.emailVerificationRequired
+
+      }
+    }
+
+    private requireEmailVerification():boolean{
+      return (this.config.get<string>('ReQUIRE_EMAIL_VERIFICATION','false') === 'true')
+    }
     
-    
+    async verifyEmail(token:string):Promise<{message:string}>{
+      const userId = await this.emailActivation.consumeToken(token)
+      if(!userId){
+        throw new BadRequestException("激活连接无效或已过期")
+      }
+      const message = await this.userService.activateEamil(userId);
+      return {
+        message
+      }
+    }
 }

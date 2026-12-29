@@ -1,6 +1,6 @@
-import { Body, Controller, Get, Post, Req } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Req } from '@nestjs/common';
 import { AuthService } from './auth.service.js';
-import { LoginDto,RefreshTokenDto } from '../dto/auth.dto.js';
+import { LoginDto,RefreshTokenDto, RegisterDto } from '../dto/auth.dto.js';
 import {Public} from './decorators/public.decorators.js'
 import type { AuthUser } from './auth-user.interface.js';
 import {CurrentUser} from './decorators/current-user.decorator.js'
@@ -17,6 +17,15 @@ export class AuthController {
   async create(@Body() user:LoginDto){
     return this.authService.login(user)
   }
+
+
+  @Public()
+  @Get('verify-email')
+  verifyEmail(@Query('token') token:string){
+    return this.authService.verifyEmail(token)
+  }
+
+
 
   // 刷新令牌
   @Post('refresh')
@@ -36,5 +45,11 @@ export class AuthController {
     return this.authService.getReviewerIds();
   }
 
+
+  @Public()
+  @Post('register')
+  register(@Body() dto:RegisterDto){
+    return this.authService.register(dto);
+  }
 
 }

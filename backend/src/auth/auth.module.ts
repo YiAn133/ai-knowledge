@@ -9,6 +9,8 @@ import {jwtAuthGuard} from './jwt-auth.guard.js'
 import {JwtStrategy} from './jwt.strategy.js'
 import {PermissionGuard} from './permission.guard.js'
 import {RolesGuard} from './roles.guard.js'
+import {EmailActivationService} from './email-activation.service.js'
+import { EmailService } from './email.service.js';
 
 @Module({
   imports: [UserModule,JwtModule.registerAsync({
@@ -19,7 +21,7 @@ import {RolesGuard} from './roles.guard.js'
     
   })],
   controllers: [AuthController],
-  providers: [AuthService,
+  providers: [AuthService, EmailActivationService,EmailService,
     JwtStrategy,{
     provide:APP_GUARD,
     useClass:jwtAuthGuard
@@ -31,7 +33,8 @@ import {RolesGuard} from './roles.guard.js'
   {
     provide:APP_GUARD,
     useClass:PermissionGuard
-  }
+  },
+ 
 
 ],
 })
