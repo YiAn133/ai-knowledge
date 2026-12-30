@@ -18,6 +18,8 @@ import {RedisModule} from './redis/redis.module.js'
 // 邮件服务
 import { MailerModule } from '@nestjs-modules/mailer' 
 import { APP_PIPE } from '@nestjs/core';
+import { StorageModule } from './storage/storage.module.js';
+import { DocumentModule } from './document/document.module.js';
 
 
 @Module({
@@ -50,7 +52,7 @@ import { APP_PIPE } from '@nestjs/core';
         transport:{
           host:configService.get<string>('MAIL_HOST'),
           port:Number(configService.get<string>('MAIL_PORT')),
-          secure:configService.get<string>('MAIL_SECURE') === 'ture',
+          secure:configService.get<string>('MAIL_SECURE') === 'true',
           auth:{
             user:configService.get<string>('MAIL_USER'),
             pass:configService.get<string>('MAIL_PASS')
@@ -64,7 +66,9 @@ import { APP_PIPE } from '@nestjs/core';
     AuthModule,
     UserModule,
     TeamModule,
-    RedisModule
+    RedisModule,
+    StorageModule,
+    DocumentModule
   ],
   controllers: [AppController],
   providers: [AppService,{

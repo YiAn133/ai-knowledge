@@ -131,7 +131,7 @@ export class UserService {
         if(input.email){
             const emailUsed = await this.finByEmail(input.email);
             if (emailUsed) {
-                throw new ConflictException("用户名已存在")
+                throw new ConflictException("邮箱名已存在")
             }
         }
         // 生成雪花ID
