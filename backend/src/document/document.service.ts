@@ -4,6 +4,9 @@ import { AuthUser } from '../auth/auth-user.interface.js';
 import { FileParserService } from './parser/file-parser.service.js';
 import { decodeUploadFilename } from './parser/untils/markdown.until.js'
 
+
+// 这个业务是文件上传。由于我们需要把上传的文件放到rustfs上。我们这里是通过s3协议客服端连接
+// 需要的参数有服务地址，region，creadentials
 @Injectable()
 export class DocumentService {
 

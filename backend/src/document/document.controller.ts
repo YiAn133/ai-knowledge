@@ -14,7 +14,7 @@ export class DocumentController {
   @Post('upload/parse')
   @RequirePermission(PermissionCode.documentCreate)
   @UseInterceptors(
-    FileInterceptor('file',{
+  FileInterceptor('file',{
         limits:{
           fileSize:200 * 1024 * 1024,
 
