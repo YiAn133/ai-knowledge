@@ -20,6 +20,7 @@ import { MailerModule } from '@nestjs-modules/mailer'
 import { APP_PIPE } from '@nestjs/core';
 import { StorageModule } from './storage/storage.module.js';
 import { DocumentModule } from './document/document.module.js';
+import { DocumentEntity } from './document/entities/document.entity.js';
 
 
 @Module({
@@ -42,7 +43,8 @@ import { DocumentModule } from './document/document.module.js';
           UserPermissionEntity,
           RolePermissionEntity,
           TeamEntity,
-          TeamMemberEntity
+          TeamMemberEntity,
+          DocumentEntity
         ],
       })
     }),

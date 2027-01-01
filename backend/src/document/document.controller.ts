@@ -7,7 +7,7 @@ import { CurrentUser } from '../auth/decorators/current-user.decorator.js';
 import type { AuthUser } from '../auth/auth-user.interface.js';
 import {UploadParseDto} from './dto/upload-parse.dto.js'
 
-@Controller('document')
+@Controller('documents')
 export class DocumentController {
   constructor(private readonly documentService: DocumentService) {}
 
@@ -17,7 +17,6 @@ export class DocumentController {
   FileInterceptor('file',{
         limits:{
           fileSize:200 * 1024 * 1024,
-
         }
     })
   )
